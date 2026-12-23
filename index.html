@@ -1751,6 +1751,16 @@ body {
   } else {
     renderHub();
   }
+
+  // Follow theme links and back/forward when the hash changes on this page
+  window.addEventListener("hashchange", () => {
+    const next = (location.hash || "").replace("#", "");
+    if (next && THEMES[next]) {
+      if (next !== currentThemeId) openTheme(next);
+    } else if (!next && currentThemeId !== "hub") {
+      renderHub();
+    }
+  });
 })();
 </script>
 </body>
