@@ -12,6 +12,24 @@
 - 약속 술자리BTI (1차 칼퇴와 막차 생존): https://paengnyeon.github.io/Mbti-web-test/#drink
 - 배달메뉴BTI (배달앱 40분 고민과 1분 컷): https://paengnyeon.github.io/Mbti-web-test/#delivery
 
+## 카카오톡 공유용 링크 (테마별 OG 래퍼)
+
+카카오톡 미리보기는 `#hash`를 구분하지 않아서, 테마별 OG 이미지와 제목을 내려주는 래퍼 페이지를 둔다.
+열면 바로 `../#테마`로 이동한다.
+
+- https://paengnyeon.github.io/Mbti-web-test/excuse/
+- https://paengnyeon.github.io/Mbti-web-test/kakao/
+- https://paengnyeon.github.io/Mbti-web-test/drink/
+- https://paengnyeon.github.io/Mbti-web-test/delivery/
+
+## 이미지
+
+`images/`에 일러스트 5장(원본 PNG + 최적화 JPG)이 있다.
+
+- `og-main.jpg` (1200x630): 허브 대표 배너이자 OG 대표 이미지
+- `theme-{excuse,kakao,drink,delivery}.jpg` (640x640): 테마 카드·시작 화면·결과 화면 썸네일
+- `og-{excuse,kakao,drink,delivery}.jpg` (1200x630): 테마별 공유 미리보기 이미지
+
 ## 구성
 
 - 테스트마다 질문 8개, 결과 유형 16개

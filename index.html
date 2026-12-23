@@ -4,6 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>웃긴 BTI 테스트 모음</title>
+<meta name="description" content="핑계BTI, 카톡답장BTI, 약속·술자리BTI, 배달메뉴BTI까지! 친구들이랑 결과 비교해 보세요.">
+<meta name="theme-color" content="#1E293B">
+<link rel="canonical" href="https://paengnyeon.github.io/Mbti-web-test/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="웃긴 BTI 테스트 모음">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="웃긴 BTI 테스트 모음 | 1분 만에 보는 내 유형">
+<meta property="og:description" content="핑계BTI, 카톡답장BTI, 약속·술자리BTI, 배달메뉴BTI까지! 친구들이랑 결과 비교해 보세요.">
+<meta property="og:url" content="https://paengnyeon.github.io/Mbti-web-test/">
+<meta property="og:image" content="https://paengnyeon.github.io/Mbti-web-test/images/og-main.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="사원증, 말풍선, 맥주잔, 배달 오토바이가 귀엽게 떠 있는 BTI 테스트 대표 일러스트">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="웃긴 BTI 테스트 모음 | 1분 만에 보는 내 유형">
+<meta name="twitter:description" content="핑계BTI, 카톡답장BTI, 약속·술자리BTI, 배달메뉴BTI까지! 친구들이랑 결과 비교해 보세요.">
+<meta name="twitter:image" content="https://paengnyeon.github.io/Mbti-web-test/images/og-main.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -276,6 +294,72 @@ body {
   word-break: keep-all;
 }
 
+/* Illustrations */
+.hub-hero {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  border-radius: 18px;
+  border: 1.5px solid var(--line);
+  box-shadow: 0 12px 26px rgba(9, 26, 54, 0.22);
+  margin: 0 0 14px;
+  background: var(--card-soft);
+}
+
+.hub-thumb {
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 2px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 4px 10px rgba(9, 26, 54, 0.14);
+}
+
+.start-hero {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 20px;
+  border: 1.5px solid var(--line);
+  box-shadow: 0 12px 26px rgba(9, 26, 54, 0.22);
+  margin: 2px 0 14px;
+  background: var(--card-soft);
+}
+
+.result-thumb {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--card);
+  box-shadow: 0 6px 16px rgba(9, 26, 54, 0.2);
+  background: var(--card);
+}
+
+.oc-thumb {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+}
+
+.oc-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 /* Hub grid */
 .hub-grid {
   display: grid;
@@ -374,11 +458,14 @@ body {
   background: var(--card-soft);
   border: 1.5px solid var(--line);
   border-radius: 14px;
-  padding: 11px 11px;
+  padding: 10px 11px;
   text-align: left;
   cursor: pointer;
   font-family: inherit;
   min-height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   transition: transform 0.1s ease;
 }
 .other-card:active { transform: scale(0.97); }
@@ -857,6 +944,8 @@ body {
       <h1 class="title-main display-font">웃긴 BTI 모음</h1>
       <p class="title-sub">테마 하나 골라서 1분 만에 결과 보고 친구들이랑 공유해 보세요.</p>
 
+      <img class="hub-hero" src="images/og-main.jpg" alt="사원증, 말풍선, 맥주잔, 배달 오토바이가 귀엽게 떠 있는 BTI 테스트 대표 일러스트" width="1200" height="630">
+
       <div id="hub-grid" class="hub-grid"></div>
 
       <button id="btn-hub-copy" class="btn btn-secondary" style="margin-top:8px;" type="button">이 페이지 링크 복사해서 친구 공유하기</button>
@@ -869,7 +958,7 @@ body {
         <span id="start-serial" class="mono" style="font-size:12px;">NO. 2026</span>
       </div>
 
-      <div id="start-emoji" style="text-align:center; font-size:48px; line-height:1.1; margin:4px 0 6px;">🪪</div>
+      <img id="start-hero" class="start-hero" src="images/theme-excuse.jpg" alt="핑계BTI 일러스트" width="640" height="640">
       <h1 id="start-title" class="title-main display-font">테스트</h1>
       <p id="start-sub" class="title-sub">설명</p>
 
@@ -932,6 +1021,7 @@ body {
 
       <div class="result-head">
         <div id="res-stamp" class="stamp">발급완료</div>
+        <img id="res-thumb" class="result-thumb" src="images/theme-excuse.jpg" alt="핑계BTI 일러스트" width="96" height="96">
         <div id="res-code" class="result-code display-font">ENTP</div>
         <h2 id="res-name" class="result-name display-font">유형 이름</h2>
         <p id="res-desc" class="result-desc">설명</p>
@@ -1401,6 +1491,16 @@ body {
     document.body.removeChild(ta);
   }
 
+  const SITE_BASE = "https://paengnyeon.github.io/Mbti-web-test/";
+
+  function themeImg(id) {
+    return "images/theme-" + id + ".jpg";
+  }
+
+  function themeShareUrl(id) {
+    return SITE_BASE + id + "/";
+  }
+
   function renderHub() {
     currentThemeId = "hub";
     document.body.setAttribute("data-theme", "hub");
@@ -1415,7 +1515,7 @@ body {
       btn.type = "button";
       btn.className = "hub-card";
       btn.innerHTML =
-        '<div class="hub-emoji" style="background:' + t.color + ';">' + t.emoji + '</div>' +
+        '<img class="hub-thumb" src="' + themeImg(id) + '" alt="" width="60" height="60">' +
         '<div class="hub-body">' +
           '<div class="hub-title display-font">' + t.title + '</div>' +
           '<p class="hub-desc">' + t.shortDesc + '</p>' +
@@ -1436,8 +1536,11 @@ body {
       btn.type = "button";
       btn.className = "other-card";
       btn.innerHTML =
-        '<span class="oc-t display-font">' + t.emoji + ' ' + t.title + '</span>' +
-        '<span class="oc-s">' + t.shortDesc + '</span>';
+        '<img class="oc-thumb" src="' + themeImg(id) + '" alt="" width="46" height="46">' +
+        '<span class="oc-body">' +
+          '<span class="oc-t display-font">' + t.title + '</span>' +
+          '<span class="oc-s">' + t.shortDesc + '</span>' +
+        '</span>';
       btn.addEventListener("click", () => openTheme(id));
       wrap.appendChild(btn);
     });
@@ -1451,7 +1554,9 @@ body {
     history.replaceState(null, "", "#" + id);
 
     document.getElementById("start-serial").textContent = t.serial;
-    document.getElementById("start-emoji").textContent = t.emoji;
+    const startHero = document.getElementById("start-hero");
+    startHero.src = themeImg(id);
+    startHero.alt = t.title + " 일러스트";
     document.getElementById("start-title").textContent = t.title;
     document.getElementById("start-sub").textContent = t.sub;
     document.getElementById("btn-start").textContent = t.cta;
@@ -1629,6 +1734,9 @@ body {
     const count = parseInt(localStorage.getItem(themeCountKey(currentThemeId)) || "1", 10) || 1;
     document.getElementById("res-count").textContent = isPreview ? "도감 미리보기" : "누적 " + count + "회";
     document.getElementById("res-stamp").textContent = t.stamp;
+    const resThumb = document.getElementById("res-thumb");
+    resThumb.src = themeImg(currentThemeId);
+    resThumb.alt = t.title + " 일러스트";
     document.getElementById("res-code").textContent = code;
     document.getElementById("res-name").textContent = info.name;
     document.getElementById("res-desc").textContent = info.desc;
@@ -1675,7 +1783,7 @@ body {
   });
 
   document.getElementById("btn-hub-copy").addEventListener("click", () => {
-    const shareUrl = location.origin + location.pathname;
+    const shareUrl = SITE_BASE;
     copyText("웃긴 BTI 테스트 모음! 친구들이랑 같이 해 봐\n" + shareUrl, "공유 링크 복사했어요!");
   });
 
@@ -1726,7 +1834,7 @@ body {
   document.getElementById("btn-copy-result").addEventListener("click", () => {
     const t = THEMES[currentThemeId];
     const info = t.types[activeType];
-    const shareUrl = location.origin + location.pathname + "#" + currentThemeId;
+    const shareUrl = themeShareUrl(currentThemeId);
     const msg =
       "[" + t.title + " 결과] " + activeType + " - " + info.name + "\n" +
       info.desc + "\n" +
