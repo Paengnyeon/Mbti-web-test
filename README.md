@@ -1,9 +1,23 @@
-# 핑계BTI
+# 웃긴 BTI 테스트 모음
 
-질문 8개로 알아보는 내 직장 핑계와 면접 방어력 유형 테스트입니다.
-16개 유형별 사원증 결과와 상황별 핑계 멘트(지각 해명, 약속 취소, 연차/퇴근, 면접 방어)를 뽑아 보고 복사, 찜하기, 16개 유형 도감 구경까지 할 수 있습니다.
+질문 8개로 알아보는 BTI 테스트 4종을 한 페이지에 모은 허브입니다.
+첫 화면에서 테마를 고르고, 끝나면 내 유형과 상황별 멘트를 뽑아 볼 수 있습니다.
 
 배포 주소: https://paengnyeon.github.io/Mbti-web-test/
+
+## 테마 바로가기
+
+- 핑계BTI (직장 핑계와 면접 방어력): https://paengnyeon.github.io/Mbti-web-test/#excuse
+- 카톡답장BTI (읽씹, 칼답, ㅋㅋ 농도): https://paengnyeon.github.io/Mbti-web-test/#kakao
+- 약속 술자리BTI (1차 칼퇴와 막차 생존): https://paengnyeon.github.io/Mbti-web-test/#drink
+- 배달메뉴BTI (배달앱 40분 고민과 1분 컷): https://paengnyeon.github.io/Mbti-web-test/#delivery
+
+## 구성
+
+- 테스트마다 질문 8개, 결과 유형 16개
+- 결과 화면에서 유형별 멘트 뽑기, 복사, 찜하기 지원
+- 결과 화면 아래 "다른 테스트도 하기"로 다른 테마로 바로 전환
+- 16개 유형 도감 미리보기
 
 ## 로컬에서 열기
 
