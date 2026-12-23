@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>핑계BTI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+/*
+Three things this page could be (no two alike in material or color):
+1. 회사 로비 출입증/사원증 (plastic lanyard badge, vibrant office cobalt blue ground with crisp PVC card & red rubber stamp)
+2. 면접 대기실 번호표/LED 진행판 (mint-green plastic ticket dispenser & black dot-matrix display)
+3. 점심시간 커피숍 영수증 (crinkled cream thermal paper with jagged tear edge)
+
+Chosen: 사원증(출입증) & 사무실 결재 도장 시스템
+Why: 직장인 핑계와 면접 방어력이라는 주제에 딱 맞고, "출입 승인 / 결재 반려 / 유형 발급" 같은 인터랙션이 도장 찍히는 손맛으로 살아난다.
+Ground color: 선명한 사무실 코발트 블루 (#1E5AA8), 다크 모드에서는 불 끈 사무실 블루 (#102A49).
+Layout: 상단에 목걸이 클립과 구멍이 뚫린 사원증 카드 한 장이 중앙에 놓이고, 질문/결과/상황별 뽑기 화면이 그 사원증 안에서 넘어간다.
+*/
+
+:root {
+  --bg: #1E5AA8;
+  --bg-deep: #15427E;
+  --card: #FFFFFF;
+  --card-soft: #F3F6FB;
+  --ink: #132238;
+  --ink-muted: #52637A;
+  --line: #D8E1EE;
+  --accent: #E63946;
+  --accent-soft: #FDECEE;
+  --blue: #1D64C8;
+  --blue-soft: #E8F1FC;
+  --ok: #137A53;
+  --ok-soft: #E7F7F0;
+  --gold: #C88A04;
+  --gold-soft: #FFF7DC;
+  --shadow: 0 18px 40px rgba(9, 26, 54, 0.34);
+  --shadow-sm: 0 6px 16px rgba(9, 26, 54, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #102A49;
+    --bg-deep: #091B31;
+    --card: #162B45;
+    --card-soft: #1E3757;
+    --ink: #F2F6FC;
+    --ink-muted: #A9B9CE;
+    --line: #2C486C;
+    --accent: #FF5D6C;
+    --accent-soft: #3D202A;
+    --blue: #64A6FF;
+    --blue-soft: #1C3A62;
+    --ok: #4FD1A1;
+    --ok-soft: #163A32;
+    --gold: #F5C451;
+    --gold-soft: #3D331B;
+    --shadow: 0 18px 40px rgba(0, 0, 0, 0.52);
+    --shadow-sm: 0 6px 16px rgba(0, 0, 0, 0.28);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(255,255,255,0.12) 0, rgba(255,255,255,0) 42%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+body {
+  padding: max(12px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Lanyard clip */
+.lanyard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: -14px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.strap {
+  width: 30px;
+  height: 22px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #11376B,
+    #11376B 5px,
+    #194C8F 5px,
+    #194C8F 10px
+  );
+  border-radius: 0 0 6px 6px;
+  box-shadow: inset 0 -2px 4px rgba(0,0,0,0.28);
+}
+
+.clip {
+  width: 44px;
+  height: 22px;
+  margin-top: -2px;
+  background: linear-gradient(180deg, #E8EEF6 0%, #B8C6D8 55%, #8FA2B9 100%);
+  border-radius: 6px 6px 10px 10px;
+  border: 1px solid rgba(19,34,56,0.25);
+  box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+}
+
+/* Badge Card */
+.badge {
+  width: 100%;
+  background: var(--card);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  padding: 28px 20px 22px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.25);
+}
+
+.badge::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--accent) 0 42px,
+    var(--blue) 42px 84px
+  );
+}
+
+.slot {
+  width: 64px;
+  height: 12px;
+  margin: 0 auto 14px;
+  background: var(--bg-deep);
+  border-radius: 999px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.35);
+}
+
+.screen {
+  display: none;
+  animation: fadeIn 0.24s ease;
+}
+
+.screen.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes stampPop {
+  0% { opacity: 0; transform: scale(1.85) rotate(-14deg); }
+  65% { opacity: 1; transform: scale(0.94) rotate(-8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-9deg); }
+}
+
+.display-font {
+  font-family: "Do Hyeon", "Pretendard", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.mono {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+}
+
+/* Header strip inside badge */
+.badge-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1.5px dashed var(--line);
+  font-size: 13px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.badge-id {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.title-main {
+  font-size: 40px;
+  line-height: 1.08;
+  margin: 4px 0 10px;
+  color: var(--ink);
+  text-align: center;
+}
+
+.title-sub {
+  font-size: 15.5px;
+  color: var(--ink-muted);
+  text-align: center;
+  margin: 0 0 20px;
+}
+
+.hero-badge-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.pill {
+  background: var(--card-soft);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.last-result-box {
+  background: var(--blue-soft);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 52px;
+  transition: transform 0.12s ease;
+}
+
+.last-result-box:active {
+  transform: scale(0.98);
+}
+
+.last-result-box strong {
+  color: var(--blue);
+  font-size: 15px;
+}
+
+.last-result-meta {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.btn {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 16.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.btn:active {
+  transform: scale(0.975);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(230, 57, 70, 0.28);
+}
+
+.btn-secondary {
+  background: var(--card-soft);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+
+.btn-blue {
+  background: var(--blue);
+  color: #FFFFFF;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+}
+
+.btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Progress bar */
+.progress-wrap {
+  margin-bottom: 18px;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 7px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: var(--card-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--blue);
+  border-radius: 999px;
+  transition: width 0.28s ease;
+}
+
+/* Question */
+.q-scene {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+  background: var(--blue-soft);
+  padding: 5px 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.q-text {
+  font-size: 22px;
+  line-height: 1.38;
+  font-weight: 800;
+  margin: 0 0 18px;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.choice-btn {
+  width: 100%;
+  min-height: 68px;
+  text-align: left;
+  background: var(--card-soft);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.42;
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+  word-break: keep-all;
+}
+
+.choice-btn:active {
+  transform: scale(0.98);
+  border-color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.choice-btn.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.choice-tag {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-top: 1px;
+}
+
+.choice-btn.selected .choice-tag {
+  background: var(--accent);
+  color: #FFF;
+  border-color: var(--accent);
+}
+
+.q-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+}
+
+/* Result Stamp Card */
+.result-head {
+  position: relative;
+  text-align: center;
+  padding: 16px 12px 18px;
+  background: var(--card-soft);
+  border-radius: 18px;
+  border: 1.5px solid var(--line);
+  margin-bottom: 16px;
+}
+
+.stamp {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 4px 10px;
+  border: 2.5px solid var(--accent);
+  border-radius: 8px;
+  color: var(--accent);
+  font-family: "Do Hyeon", sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  transform: rotate(-9deg);
+  animation: stampPop 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.35);
+}
+
+.result-code {
+  font-size: 48px;
+  line-height: 1;
+  color: var(--blue);
+  margin: 4px 0 6px;
+}
+
+.result-name {
+  font-size: 24px;
+  margin: 0 0 8px;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.result-desc {
+  font-size: 14.5px;
+  color: var(--ink-muted);
+  margin: 0;
+  word-break: keep-all;
+}
+
+/* Axes meter */
+.axes-box {
+  background: var(--card-soft);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.axis-row {
+  margin-bottom: 10px;
+}
+
+.axis-row:last-child {
+  margin-bottom: 0;
+}
+
+.axis-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--ink-muted);
+}
+
+.axis-labels span.win {
+  color: var(--ink);
+}
+
+.axis-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  display: flex;
+}
+
+.axis-fill-left {
+  height: 100%;
+  background: var(--blue);
+}
+
+.axis-fill-right {
+  height: 100%;
+  background: var(--accent);
+}
+
+/* Fact rows */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.info-cell {
+  background: var(--card-soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 12px;
+}
+
+.info-label {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.info-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+/* Excuse Generator inside Result */
+.section-title {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 18px 0 8px;
+  color: var(--ink);
+}
+
+.sit-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+.sit-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sit-tab {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--card-soft);
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.sit-tab:active {
+  transform: scale(0.96);
+}
+
+.sit-tab.active {
+  background: var(--ink);
+  color: var(--card);
+  border-color: var(--ink);
+}
+
+.excuse-box {
+  background: var(--gold-soft);
+  border: 1.5px solid rgba(200, 138, 4, 0.35);
+  border-radius: 16px;
+  padding: 16px 15px;
+  min-height: 98px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.excuse-text {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.48;
+  word-break: keep-all;
+  margin: 0;
+}
+
+.excuse-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mini-btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.mini-btn:active {
+  transform: scale(0.97);
+}
+
+.mini-btn.saved {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.saved-item {
+  background: var(--card-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  word-break: keep-all;
+}
+
+.saved-del {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.prompt-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  min-height: 46px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--line);
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.prompt-link:active {
+  background: var(--card-soft);
+}
+
+/* Wide desktop tweak */
+@media (min-width: 720px) {
+  body {
+    padding-top: 28px;
+  }
+  .badge {
+    padding: 32px 28px 26px;
+  }
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(19, 34, 56, 0.94);
+  color: #FFFFFF;
+  padding: 11px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 99;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Badge SVG emblem */
+.emblem {
+  display: block;
+  margin: 4px auto 8px;
+}
+
+.empty-note {
+  font-size: 13px;
+  color: var(--ink-muted);
+  text-align: center;
+  margin: 8px 0 0;
+}
+
+.all-types-btn {
+  margin-top: 8px;
+}
+
+.type-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 14px;
+}
+
+.type-chip {
+  background: var(--card-soft);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 10px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  min-height: 62px;
+  transition: transform 0.1s ease;
+}
+
+.type-chip:active {
+  transform: scale(0.97);
+}
+
+.type-chip .tc-code {
+  font-size: 16px;
+  color: var(--blue);
+  display: block;
+}
+
+.type-chip .tc-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  word-break: keep-all;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lanyard" aria-hidden="true">
+    <div class="strap"></div>
+    <div class="clip"></div>
+  </div>
+
+  <main class="badge">
+    <div class="slot" aria-hidden="true"></div>
+
+    <!-- START SCREEN -->
+    <section id="screen-start" class="screen active">
+      <div class="badge-top">
+        <span>임시 출입증 발급소</span>
+        <span class="badge-id mono">NO. 2026-EXC</span>
+      </div>
+
+      <svg class="emblem" width="84" height="68" viewBox="0 0 84 68" fill="none" aria-hidden="true">
+        <rect x="6" y="8" width="72" height="52" rx="12" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="3"/>
+        <circle cx="28" cy="34" r="10" fill="var(--card)" stroke="var(--blue)" stroke-width="2.5"/>
+        <circle cx="25" cy="32" r="1.8" fill="var(--ink)"/>
+        <circle cx="31" cy="32" r="1.8" fill="var(--ink)"/>
+        <path d="M24 38c2.2 2 5.8 2 8 0" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
+        <rect x="44" y="24" width="24" height="5" rx="2.5" fill="var(--blue)"/>
+        <rect x="44" y="33" width="18" height="5" rx="2.5" fill="var(--line)"/>
+        <rect x="44" y="42" width="22" height="5" rx="2.5" fill="var(--accent)"/>
+      </svg>
+
+      <h1 class="title-main display-font">핑계BTI</h1>
+      <p class="title-sub">질문 8개로 알아보는 내 직장 핑계와 면접 방어력 유형. 결과마다 바로 복붙할 멘트도 뽑아 드려요.</p>
+
+      <div class="hero-badge-row">
+        <span class="pill">약 1분 소요</span>
+        <span class="pill">16개 유형</span>
+        <span class="pill">상황별 멘트 뽑기</span>
+      </div>
+
+      <div id="last-result-box" class="last-result-box" style="display:none;" role="button" tabindex="0">
+        <div>
+          <strong id="last-result-title">지난 결과</strong>
+          <div id="last-result-meta" class="last-result-meta">눌러서 다시 보기</div>
+        </div>
+        <span class="mono" style="font-weight:700; color:var(--blue);" id="last-result-code">----</span>
+      </div>
+
+      <button id="btn-start" class="btn btn-primary" type="button">출입증 발급(테스트 시작)</button>
+      <button id="btn-open-all" class="btn btn-secondary all-types-btn" type="button">16개 유형 도감 구경하기</button>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="screen-quiz" class="screen">
+      <div class="badge-top">
+        <span>핑계 성향 심사 중</span>
+        <span id="q-counter" class="badge-id mono">1 / 8</span>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="q-axis-label">회피 방향 체크</span>
+          <span id="q-pct" class="mono">13%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <span id="q-scene" class="q-scene">출근길</span>
+      <h2 id="q-text" class="q-text">질문</h2>
+
+      <div id="choices" class="choices"></div>
+
+      <div class="q-nav">
+        <button id="btn-prev" class="btn btn-ghost" style="width:auto; padding:0 8px;" type="button">← 이전 문항</button>
+        <button id="btn-quit" class="btn btn-ghost" style="width:auto; padding:0 8px;" type="button">처음으로</button>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="screen-result" class="screen">
+      <div class="badge-top">
+        <span>발급 완료 사원증</span>
+        <span id="res-count" class="badge-id mono">누적 1회</span>
+      </div>
+
+      <div class="result-head">
+        <div class="stamp">결재완료</div>
+        <div id="res-code" class="result-code display-font">ENTP</div>
+        <h2 id="res-name" class="result-name display-font">유형 이름</h2>
+        <p id="res-desc" class="result-desc">설명</p>
+      </div>
+
+      <div id="axes-box" class="axes-box"></div>
+
+      <div class="info-grid">
+        <div class="info-cell">
+          <div class="info-label">최고의 무기</div>
+          <div id="res-weapon" class="info-val">무기</div>
+        </div>
+        <div class="info-cell">
+          <div class="info-label">들킬 뻔한 습관</div>
+          <div id="res-flaw" class="info-val">습관</div>
+        </div>
+        <div class="info-cell">
+          <div class="info-label">찰떡 콤비</div>
+          <div id="res-good" class="info-val">유형</div>
+        </div>
+        <div class="info-cell">
+          <div class="info-label">위험한 동료</div>
+          <div id="res-bad" class="info-val">유형</div>
+        </div>
+      </div>
+
+      <div class="section-title">이 유형 전용 핑계와 면접 답변 뽑기</div>
+      <div id="sit-tabs" class="sit-tabs"></div>
+
+      <div class="excuse-box">
+        <p id="excuse-text" class="excuse-text">멘트</p>
+        <div class="excuse-actions">
+          <button id="btn-reroll" class="mini-btn" type="button">다른 멘트 뽑기</button>
+          <button id="btn-copy-excuse" class="mini-btn" type="button">복사하기</button>
+          <button id="btn-save-excuse" class="mini-btn" type="button">찜하기</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-copy-result" class="btn btn-blue" type="button">결과 공유 복사</button>
+        <button id="btn-retry" class="btn btn-secondary" type="button">다시 테스트</button>
+      </div>
+
+      <button id="btn-res-all" class="btn btn-ghost" style="margin-top:6px;" type="button">다른 유형들도 보러 가기</button>
+
+      <div id="saved-wrap" style="display:none;">
+        <div class="section-title">찜해 둔 현실 멘트</div>
+        <div id="saved-list" class="saved-list"></div>
+      </div>
+    </section>
+
+    <!-- ALL TYPES SCREEN -->
+    <section id="screen-all" class="screen">
+      <div class="badge-top">
+        <span>핑계BTI 전체 도감</span>
+        <span class="badge-id mono">16 TYPES</span>
+      </div>
+      <p class="title-sub" style="margin-bottom:8px;">아무 유형이나 눌러서 결과 사원증과 전용 멘트를 구경해 보세요.</p>
+      <div id="type-list" class="type-list"></div>
+      <button id="btn-back-start" class="btn btn-secondary" type="button">처음으로 돌아가기</button>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite">복사했어요!</div>
+
+<script>
+(function() {
+  const QUESTIONS = [
+    {
+      axis: "EI",
+      axisLabel: "핑계 방향 체크",
+      scene: "출근길",
+      text: "눈을 떠 보니 8시 52분. 9시 출근인데 답장이 급하다. 뭐라고 보낼까?",
+      a: { val: "E", text: "2호선 신호 대기 때문에 10분 늦습니다. 지금 뛰고 있어요." },
+      b: { val: "I", text: "아침부터 속이 안 좋아서 잠깐 가라앉히고 바로 출발할게요." }
+    },
+    {
+      axis: "EI",
+      axisLabel: "핑계 방향 체크",
+      scene: "약속 취소",
+      text: "퇴근 후 약속 가기 너무 귀찮은 수요일. 내 입에서 먼저 나오는 건?",
+      a: { val: "E", text: "집에 급하게 받을 택배(또는 가족 일)가 생겨서 다음에 보자!" },
+      b: { val: "I", text: "오늘 기력이 바닥이라... 집 가서 바로 기절해야 할 것 같아." }
+    },
+    {
+      axis: "SN",
+      axisLabel: "디테일 농도 체크",
+      scene: "지각 해명",
+      text: "팀장님이 '무슨 일 있었어?' 하고 물어보셨다. 내 해명 스타일은?",
+      a: { val: "S", text: "건대입구 환승역에서 줄을 두 번 보내고 바로 다음 열차 탔습니다." },
+      b: { val: "N", text: "아침에 예상치 못한 변수가 좀 겹쳐서 동선이 꼬였습니다." }
+    },
+    {
+      axis: "SN",
+      axisLabel: "디테일 농도 체크",
+      scene: "면접 질문",
+      text: "면접에서 '이력서 공백기 동안 뭐 하셨어요?'가 들어왔다.",
+      a: { val: "S", text: "매일 오전 2시간씩 코드랑 정리 문서 올리면서 실습 프로젝트 2개 만들었습니다." },
+      b: { val: "N", text: "앞으로 가고 싶은 방향을 다시 잡으면서 실무 감각을 끌어올리는 시간이었습니다." }
+    },
+    {
+      axis: "TF",
+      axisLabel: "방어 톤 체크",
+      scene: "업무 실수",
+      text: "배포 직전에 내가 놓친 버그를 누군가 찾아냈다. 첫 반응은?",
+      a: { val: "T", text: "해당 조건 예외 처리가 빠졌습니다. 바로 수정해서 15분 뒤 재검증하겠습니다." },
+      b: { val: "F", text: "헉 제가 꼼꼼히 봤어야 했는데 죄송합니다! 지금 당장 고쳐 놓을게요." }
+    },
+    {
+      axis: "TF",
+      axisLabel: "방어 톤 체크",
+      scene: "면접 압박",
+      text: "면접관이 '그 경험은 좀 얕은 것 같은데요?'라고 찔러 왔다.",
+      a: { val: "T", text: "규모는 작지만 직접 원인 분석부터 테스트까지 끝까지 해 본 점이 강점입니다." },
+      b: { val: "F", text: "부족한 부분은 저도 알고 있어서, 입사하면 빠르게 흡수하고 배우고 싶습니다." }
+    },
+    {
+      axis: "JP",
+      axisLabel: "타이밍 체크",
+      scene: "연차 쓰기",
+      text: "금요일에 쉬고 싶은데 딱히 큰 이유는 없다. 내 빌드업은?",
+      a: { val: "J", text: "수요일부터 '금요일 오전 병원 들렀다 쉬어야 할 듯요' 하고 미리 밑밥 깐다." },
+      b: { val: "P", text: "목요일 퇴근 직전에 '내일 개인 사정으로 연차 올렸습니다!' 하고 던진다." }
+    },
+    {
+      axis: "JP",
+      axisLabel: "타이밍 체크",
+      scene: "면접 준비",
+      text: "내일 면접인데 예상 질문이 30개나 남았다.",
+      a: { val: "J", text: "핵심 키워드만 10개 추려서 예상 꼬리 질문까지 짝지어 메모한다." },
+      b: { val: "P", text: "큰 흐름만 머리에 넣고 나머지는 내일 현장에서 입이 알아서 하게 둔다." }
+    }
+  ];
+
+  const TYPES = {
+    ESTJ: {
+      name: "결재 라인 지키는 핑계 부장",
+      desc: "근거, 시간, 대안 3종 세트로 말해서 웬만하면 반박을 못 해요.",
+      weapon: "분 단위 타임라인 제시",
+      flaw: "너무 정확해서 오히려 의심받음",
+      good: "INFP", bad: "ENTP"
+    },
+    ESTP: {
+      name: "생존 본능 1티어 애드립 요원",
+      desc: "위기가 와도 일단 웃으면서 넘기고 3분 안에 수습해요.",
+      weapon: "현장 즉흥 스피치",
+      flaw: "지난주에 쓴 핑계를 까먹음",
+      good: "ISFJ", bad: "INFJ"
+    },
+    ESFJ: {
+      name: "죄송합니다로 시작하는 화평 요정",
+      desc: "상대 기분부터 챙기면서 자연스럽게 내 일정을 사수해요.",
+      weapon: "완벽한 쿠션어와 이모티콘",
+      flaw: "미안해서 다음 약속을 더 크게 잡음",
+      good: "ISTP", bad: "INTJ"
+    },
+    ESFP: {
+      name: "시선 분산의 마술사",
+      desc: "지각해도 재밌는 썰 하나 풀어서 분위기 자체를 바꿔 버려요.",
+      weapon: "능청스러운 화제 전환",
+      flaw: "디테일 질문 두 번 들어오면 고장남",
+      good: "INTJ", bad: "ISTJ"
+    },
+    ENTJ: {
+      name: "핑계도 전략으로 짜는 팀장님",
+      desc: "오늘 안 가야 하는 이유를 팀 전체의 이득으로 포장하는 능력자예요.",
+      weapon: "거시적 논리와 우선순위",
+      flaw: "면접관이 압박하면 역으로 질문함",
+      good: "INFP", bad: "ESFJ"
+    },
+    ENTP: {
+      name: "말빨로 법정 뒤집는 변호사",
+      desc: "어떤 압박 질문도 한 번 비틀어서 자기 페이스로 끌고 와요.",
+      weapon: "예상 밖의 프레임 전환",
+      flaw: "굳이 안 해도 될 말까지 보탬",
+      good: "ISFJ", bad: "ISTJ"
+    },
+    ENFJ: {
+      name: "감동 서사 쓰는 스토리텔러",
+      desc: "단순한 결근이나 공백기도 성장 드라마 1화처럼 들리게 만들어요.",
+      weapon: "진정성 200% 목소리 톤",
+      flaw: "말하다 보면 자기가 감동받음",
+      good: "ISTP", bad: "ESTP"
+    },
+    ENFP: {
+      name: "운명 탓하는 천재 구라쟁이",
+      desc: "지하철, 날씨, 타이밍이 전부 나를 방해했다는 설득력이 있어요.",
+      weapon: "생생한 상황 묘사력",
+      flaw: "말이 길어져서 핵심을 잃음",
+      good: "INTJ", bad: "ESTJ"
+    },
+    ISTJ: {
+      name: "무결점 알리바이 감사관",
+      desc: "없는 말도 잘 못 지어내지만, 한 번 만든 논리는 절대 안 흔들려요.",
+      weapon: "사실 기반 최소한 해명",
+      flaw: "표정이 너무 정직해서 다 티 남",
+      good: "ESFP", bad: "ENFP"
+    },
+    ISTP: {
+      name: "짧고 굵은 퇴근 스나이퍼",
+      desc: "구구절절 안 써요. 딱 필요한 한 줄 보내고 쿨하게 사라져요.",
+      weapon: "군더더기 0% 단답력",
+      flaw: "너무 짧아서 화난 줄 오해받음",
+      good: "ESFJ", bad: "ENFJ"
+    },
+    ISFJ: {
+      name: "밑밥 3일 까는 성실한 방어막",
+      desc: "갑작스러운 핑계는 불안해서 며칠 전부터 서서히 기운을 깔아 둬요.",
+      weapon: "치밀한 사전 빌드업",
+      flaw: "남이 부탁하면 거절 핑계를 못 씀",
+      good: "ENTP", bad: "ESTP"
+    },
+    ISFP: {
+      name: "조용히 증발하는 자연인",
+      desc: "에너지 떨어지면 큰 사건 없이도 스르르 조용히 퇴장하는 타입.",
+      weapon: "부담 없는 인간미",
+      flaw: "연락 보낼 타이밍을 계속 미룸",
+      good: "ENTJ", bad: "ESTJ"
+    },
+    INTJ: {
+      name: "완벽 범죄 설계하는 전략가",
+      desc: "핑계 하나에도 플랜 B와 후속 확인 질문 대비까지 끝내 둬요.",
+      weapon: "흔들리지 않는 차분함",
+      flaw: "너무 치밀해서 인간미가 살짝 없음",
+      good: "ENFP", bad: "ESFJ"
+    },
+    INTP: {
+      name: "원인 분석하다 늦은 철학자",
+      desc: "변명하려다 '근본적으로 이 구조가...'까지 가 버리는 스타일.",
+      weapon: "신선한 시각과 팩트 정리",
+      flaw: "상대는 결론만 원하는데 배경 설명함",
+      good: "ENFJ", bad: "ESFP"
+    },
+    INFJ: {
+      name: "눈치 백단 그림자 외교관",
+      desc: "상대가 듣고 싶어 할 선을 정확히 읽고 기분 안 상하게 넘겨요.",
+      weapon: "정확한 맥락 파악",
+      flaw: "핑계 대고 혼자 밤에 3시간 반성함",
+      good: "ESTP", bad: "ESTP"
+    },
+    INFP: {
+      name: "마음 약한 시나리오 작가",
+      desc: "머릿속으론 핑계 10개를 써 두고 결국 제일 순한 걸로 보내요.",
+      weapon: "진심이 묻어나는 말투",
+      flaw: "보내기 전에 지웠다 썼다 7번 함",
+      good: "ESTJ", bad: "ENTJ"
+    }
+  };
+
+  const SITUATIONS = [
+    { key: "late", label: "지각 해명" },
+    { key: "cancel", label: "약속 취소" },
+    { key: "leave", label: "연차/퇴근" },
+    { key: "interview", label: "면접 방어" }
+  ];
+
+  const EXCUSES = {
+    late: {
+      E: [
+        "환승역 신호 대기 때문에 열차가 두 번 멈췄습니다. 지금 바로 뛰고 있어요.",
+        "버스 배차가 갑자기 15분 뜨는 바람에 다음 차로 왔습니다. 죄송해요.",
+        "아파트 출입구 쪽에 택배 차가 막고 있어서 나오는 데 5분 더 걸렸습니다."
+      ],
+      I: [
+        "아침에 일어났는데 속이 좀 안 좋아서 잠깐 진정시키고 출발했어요.",
+        "알람은 맞췄는데 몸이 너무 무거워서 10분 늦어졌습니다. 바로 들어가겠습니다.",
+        "아침에 잠깐 어지러워서 물 마시고 나왔습니다. 지금은 괜찮습니다."
+      ],
+      S: [
+        "9시 12분 도착 예정입니다. 들어오자마자 밀린 확인 건부터 바로 처리할게요.",
+        "방금 개찰구 찍었습니다. 자리 앉는 대로 오전 업무 바로 이어 가겠습니다.",
+        "앞쪽 정류장 정체로 8분 지연 중입니다. 도착해서 말씀드리겠습니다."
+      ],
+      N: [
+        "아침에 자잘한 변수가 겹쳐서 출발이 조금 밀렸습니다. 금방 도착할게요.",
+        "동선이 예상보다 조금 꼬였습니다. 오늘 일은 차질 없이 맞춰 놓겠습니다."
+      ]
+    },
+    cancel: {
+      E: [
+        "아 집에 급하게 처리할 일이 생겨버렸어. 미안한데 이번 주는 내가 살 테니 다음 주에 보자!",
+        "갑자기 내일 오전 일정이 당겨져서 오늘 바로 들어가 봐야 할 것 같아.",
+        "가족 쪽 연락이 급하게 와서 오늘은 빠질게. 너희 재밌게 놀아!"
+      ],
+      I: [
+        "오늘 에너지가 완전 방전이야... 가서 멍 때릴 것 같아서 오늘은 집 갈게.",
+        "아침부터 컨디션이 별로라 괜히 나가면 민폐일 듯해. 푹 쉬고 다음 주에 꼭 보자.",
+        "요즘 계속 무리했는지 오늘은 눕고 싶어. 다음엔 진짜 내가 먼저 잡을게."
+      ],
+      T: [
+        "내일 집중해야 할 일이 있어서 오늘은 컨디션 조절하고 다음 주 중으로 날짜 다시 잡자.",
+        "시간 계산해 보니까 1시간도 못 있을 것 같아. 다음번에 여유 있을 때 만나자."
+      ],
+      F: [
+        "진짜 가고 싶었는데 미안해. 오늘 못 본 만큼 다음에 맛있는 거 내가 쏜다!",
+        "마음은 이미 거기 있는데 몸이 안 따라 주네... 진짜 아쉽다."
+      ]
+    },
+    leave: {
+      J: [
+        "다음 주 수요일 오전 병원 들를 일이 있어 미리 연차 신청해 두겠습니다.",
+        "금요일에 처리할 개인 서류 일정이 있어 반차 사용 예정입니다. 업무는 목요일까지 마무리할게요.",
+        "오늘 오후 5시 반까지 공유 드린 뒤, 내일 개인 일정으로 연차 쓰겠습니다."
+      ],
+      P: [
+        "오늘 급한 일 없으면 정시 퇴근해서 바로 들어가 보겠습니다. 고생하셨어요!",
+        "내일 개인 사정이 생겨 연차 올렸습니다. 급한 건 메신저로 남겨 주세요!",
+        "오늘은 여기서 마무리하고, 남은 건 내일 오전 첫 타임에 바로 보겠습니다."
+      ],
+      T: [
+        "현재 우선순위 높은 건까지 반영 끝났습니다. 내일 이어서 처리하겠습니다.",
+        "남은 항목은 마감까지 여유 있어 내일 오전 중으로 정리해 올리겠습니다."
+      ],
+      F: [
+        "다들 오늘 고생 많으셨어요! 먼저 들어가 보겠습니다. 내일 뵐게요!",
+        "오늘 덕분에 잘 마무리했습니다. 푹 쉬시고 내일 오전에도 잘 부탁드립니다!"
+      ]
+    },
+    interview: {
+      S: [
+        "부족한 경험은 맞지만, 실제로 막힌 지점을 직접 원인 분석하고 다시 테스트해 본 기록으로 채웠습니다.",
+        "공백기 동안 손 놓고 있지 않았고, 직접 작은 기능을 만들어 결과물을 남겼습니다.",
+        "혼자 다 했다고 부풀리기보다 제가 맡은 범위와 검증 과정을 정확히 말씀드리고 싶습니다."
+      ],
+      N: [
+        "기능 하나를 더 아는 것보다, 문제가 생겼을 때 어디부터 확인해야 하는지 감을 익힌 게 가장 큰 수확입니다.",
+        "단순히 시킨 대로만 하기보다 왜 이 흐름이 필요한지 이해하려는 쪽으로 일하고 있습니다."
+      ],
+      T: [
+        "단점은 처음에 혼자 해결해 보려다 공유 타이밍을 조금 늦출 때가 있다는 점입니다. 요즘은 30분 이상 막히면 바로 공유하려고 합니다.",
+        "연차가 짧아 아직 못 해 본 영역이 있지만, 모르는 건 추측하지 않고 문서와 데이터로 먼저 확인합니다."
+      ],
+      F: [
+        "처음엔 긴장도 많이 했지만, 같이 일하는 사람과 호흡을 맞추며 신뢰를 쌓는 개발자가 되고 싶습니다.",
+        "아직 배우는 단계지만 피드백을 빨리 받아들이고 바로 결과로 보여 드릴 자신이 있습니다."
+      ]
+    }
+  };
+
+  // Storage helpers (key-per-item as required)
+  const KEY_LAST_TYPE = "pinggye_last_type";
+  const KEY_LAST_SCORES = "pinggye_last_scores";
+  const KEY_COUNT = "pinggye_test_count";
+  const KEY_SAVED = "pinggye_saved_excuses";
+
+  let currentIdx = 0;
+  let answers = [];
+  let activeType = "ENTP";
+  let activeScores = { E: 1, I: 1, S: 1, N: 1, T: 1, F: 1, J: 1, P: 1 };
+  let activeSit = "late";
+  let activeExcuse = "";
+  let savedList = loadSaved();
+  let testCount = parseInt(localStorage.getItem(KEY_COUNT) || "0", 10) || 0;
+
+  function loadSaved() {
+    try {
+      const raw = localStorage.getItem(KEY_SAVED);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveListToStorage() {
+    localStorage.setItem(KEY_SAVED, JSON.stringify(savedList));
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  function copyText(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(successMsg || "복사했어요!");
+      }).catch(() => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast(successMsg || "복사했어요!");
+    } catch (e) {
+      showToast("길게 눌러서 복사해 주세요");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function updateStartCard() {
+    const lastType = localStorage.getItem(KEY_LAST_TYPE);
+    const box = document.getElementById("last-result-box");
+    if (lastType && TYPES[lastType]) {
+      box.style.display = "flex";
+      document.getElementById("last-result-title").textContent = TYPES[lastType].name;
+      document.getElementById("last-result-code").textContent = lastType;
+      document.getElementById("last-result-meta").textContent =
+        "지난번 발급 결과 (" + Math.max(testCount, 1) + "회차) 눌러서 다시 보기";
+    } else {
+      box.style.display = "none";
+    }
+  }
+
+  function renderQuestion() {
+    const q = QUESTIONS[currentIdx];
+    const total = QUESTIONS.length;
+    const pct = Math.round(((currentIdx + 1) / total) * 100);
+    document.getElementById("q-counter").textContent = (currentIdx + 1) + " / " + total;
+    document.getElementById("q-axis-label").textContent = q.axisLabel;
+    document.getElementById("q-pct").textContent = pct + "%";
+    document.getElementById("progress-fill").style.width = pct + "%";
+    document.getElementById("q-scene").textContent = q.scene;
+    document.getElementById("q-text").textContent = q.text;
+
+    const chosen = answers[currentIdx];
+    const wrap = document.getElementById("choices");
+    wrap.innerHTML = "";
+
+    [q.a, q.b].forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-btn" + (chosen === opt.val ? " selected" : "");
+      btn.innerHTML =
+        '<span class="choice-tag">' + (idx === 0 ? "A" : "B") + '</span>' +
+        '<span>' + opt.text + '</span>';
+      btn.addEventListener("click", () => {
+        answers[currentIdx] = opt.val;
+        btn.classList.add("selected");
+        setTimeout(() => {
+          if (currentIdx < QUESTIONS.length - 1) {
+            currentIdx += 1;
+            renderQuestion();
+          } else {
+            finishQuiz();
+          }
+        }, 120);
+      });
+      wrap.appendChild(btn);
+    });
+
+    document.getElementById("btn-prev").style.visibility = currentIdx === 0 ? "hidden" : "visible";
+  }
+
+  function computeResult(ans) {
+    const scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+    ans.forEach(v => { if (scores[v] !== undefined) scores[v] += 1; });
+    const code =
+      (scores.E >= scores.I ? "E" : "I") +
+      (scores.S >= scores.N ? "S" : "N") +
+      (scores.T >= scores.F ? "T" : "F") +
+      (scores.J >= scores.P ? "J" : "P");
+    return { code, scores };
+  }
+
+  function finishQuiz() {
+    const res = computeResult(answers);
+    activeType = res.code;
+    activeScores = res.scores;
+    testCount += 1;
+    localStorage.setItem(KEY_LAST_TYPE, activeType);
+    localStorage.setItem(KEY_LAST_SCORES, JSON.stringify(activeScores));
+    localStorage.setItem(KEY_COUNT, String(testCount));
+    renderResult(activeType, activeScores, false);
+    showScreen("screen-result");
+  }
+
+  function renderAxes(scores, code) {
+    const pairs = [
+      ["E", "외부 핑계", "I", "내부 컨디션"],
+      ["S", "구체 디테일", "N", "큰 그림"],
+      ["T", "팩트 방어", "F", "감정 호소"],
+      ["J", "사전 빌드업", "P", "즉흥 애드립"]
+    ];
+    const box = document.getElementById("axes-box");
+    box.innerHTML = "";
+    pairs.forEach(([l, lName, r, rName]) => {
+      const lv = scores[l] || 0;
+      const rv = scores[r] || 0;
+      const total = lv + rv;
+      const lPct = total === 0 ? (code.includes(l) ? 75 : 25) : Math.round((lv / total) * 100);
+      const rPct = 100 - lPct;
+      const row = document.createElement("div");
+      row.className = "axis-row";
+      row.innerHTML =
+        '<div class="axis-labels">' +
+          '<span class="' + (lPct >= rPct ? "win" : "") + '">' + l + ' ' + lName + ' ' + lPct + '%</span>' +
+          '<span class="' + (rPct > lPct ? "win" : "") + '">' + rPct + '% ' + rName + ' ' + r + '</span>' +
+        '</div>' +
+        '<div class="axis-bar">' +
+          '<div class="axis-fill-left" style="width:' + lPct + '%"></div>' +
+          '<div class="axis-fill-right" style="width:' + rPct + '%"></div>' +
+        '</div>';
+      box.appendChild(row);
+    });
+  }
+
+  function pickExcuse(sit, code, exclude) {
+    const poolObj = EXCUSES[sit];
+    let pool = [];
+    Object.keys(poolObj).forEach(letter => {
+      if (code.includes(letter)) pool = pool.concat(poolObj[letter]);
+    });
+    if (pool.length === 0) {
+      Object.values(poolObj).forEach(arr => { pool = pool.concat(arr); });
+    }
+    const candidates = pool.filter(x => x !== exclude);
+    const list = candidates.length > 0 ? candidates : pool;
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function renderSituationTabs() {
+    const wrap = document.getElementById("sit-tabs");
+    wrap.innerHTML = "";
+    SITUATIONS.forEach(s => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sit-tab" + (activeSit === s.key ? " active" : "");
+      btn.textContent = s.label;
+      btn.addEventListener("click", () => {
+        activeSit = s.key;
+        renderSituationTabs();
+        activeExcuse = pickExcuse(activeSit, activeType, activeExcuse);
+        updateExcuseUI();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function updateExcuseUI() {
+    document.getElementById("excuse-text").textContent = activeExcuse;
+    const isSaved = savedList.includes(activeExcuse);
+    const saveBtn = document.getElementById("btn-save-excuse");
+    saveBtn.textContent = isSaved ? "찜 완료" : "찜하기";
+    saveBtn.classList.toggle("saved", isSaved);
+  }
+
+  function renderSavedList() {
+    const wrap = document.getElementById("saved-wrap");
+    const list = document.getElementById("saved-list");
+    if (savedList.length === 0) {
+      wrap.style.display = "none";
+      return;
+    }
+    wrap.style.display = "block";
+    list.innerHTML = "";
+    savedList.forEach((txt, i) => {
+      const row = document.createElement("div");
+      row.className = "saved-item";
+      const span = document.createElement("span");
+      span.textContent = txt;
+      span.style.cursor = "pointer";
+      span.style.flex = "1";
+      span.addEventListener("click", () => copyText(txt, "찜한 멘트 복사했어요!"));
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "saved-del";
+      del.textContent = "삭제";
+      del.addEventListener("click", () => {
+        savedList.splice(i, 1);
+        saveListToStorage();
+        renderSavedList();
+        updateExcuseUI();
+      });
+      row.appendChild(span);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  function renderResult(code, scores, isPreview) {
+    const t = TYPES[code] || TYPES.ENTP;
+    document.getElementById("res-count").textContent =
+      isPreview ? "도감 미리보기" : "누적 " + Math.max(testCount, 1) + "회";
+    document.getElementById("res-code").textContent = code;
+    document.getElementById("res-name").textContent = t.name;
+    document.getElementById("res-desc").textContent = t.desc;
+    document.getElementById("res-weapon").textContent = t.weapon;
+    document.getElementById("res-flaw").textContent = t.flaw;
+    document.getElementById("res-good").textContent = t.good + " (" + TYPES[t.good].name.split(" ").slice(-2).join(" ") + ")";
+    document.getElementById("res-bad").textContent = t.bad + " (" + TYPES[t.bad].name.split(" ").slice(-2).join(" ") + ")";
+
+    renderAxes(scores, code);
+    renderSituationTabs();
+    activeExcuse = pickExcuse(activeSit, code, "");
+    updateExcuseUI();
+    renderSavedList();
+  }
+
+  function renderAllTypes() {
+    const wrap = document.getElementById("type-list");
+    wrap.innerHTML = "";
+    Object.keys(TYPES).forEach(code => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "type-chip";
+      btn.innerHTML =
+        '<span class="tc-code display-font">' + code + '</span>' +
+        '<span class="tc-name">' + TYPES[code].name + '</span>';
+      btn.addEventListener("click", () => {
+        activeType = code;
+        const mockScores = {};
+        ["E","I","S","N","T","F","J","P"].forEach(l => {
+          mockScores[l] = code.includes(l) ? 2 : 0;
+        });
+        renderResult(code, mockScores, true);
+        showScreen("screen-result");
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  // Events
+  document.getElementById("btn-start").addEventListener("click", () => {
+    currentIdx = 0;
+    answers = [];
+    renderQuestion();
+    showScreen("screen-quiz");
+  });
+
+  document.getElementById("last-result-box").addEventListener("click", () => {
+    const last = localStorage.getItem(KEY_LAST_TYPE);
+    if (!last || !TYPES[last]) return;
+    activeType = last;
+    let sc = {};
+    try {
+      sc = JSON.parse(localStorage.getItem(KEY_LAST_SCORES) || "{}");
+    } catch (e) { sc = {}; }
+    renderResult(last, sc, false);
+    showScreen("screen-result");
+  });
+
+  document.getElementById("btn-prev").addEventListener("click", () => {
+    if (currentIdx > 0) {
+      currentIdx -= 1;
+      renderQuestion();
+    }
+  });
+
+  document.getElementById("btn-quit").addEventListener("click", () => {
+    updateStartCard();
+    showScreen("screen-start");
+  });
+
+  document.getElementById("btn-reroll").addEventListener("click", () => {
+    activeExcuse = pickExcuse(activeSit, activeType, activeExcuse);
+    updateExcuseUI();
+  });
+
+  document.getElementById("btn-copy-excuse").addEventListener("click", () => {
+    copyText(activeExcuse, "멘트 복사했어요!");
+  });
+
+  document.getElementById("btn-save-excuse").addEventListener("click", () => {
+    const idx = savedList.indexOf(activeExcuse);
+    if (idx === -1) {
+      savedList.unshift(activeExcuse);
+      if (savedList.length > 10) savedList.pop();
+      showToast("찜 목록에 넣었어요!");
+    } else {
+      savedList.splice(idx, 1);
+      showToast("찜을 뺐어요");
+    }
+    saveListToStorage();
+    updateExcuseUI();
+    renderSavedList();
+  });
+
+  document.getElementById("btn-copy-result").addEventListener("click", () => {
+    const t = TYPES[activeType];
+    const msg =
+      "[핑계BTI 결과] " + activeType + " - " + t.name + "\n" +
+      t.desc + "\n" +
+      "최고의 무기: " + t.weapon + "\n" +
+      "들킬 뻔한 습관: " + t.flaw + "\n" +
+      "추천 멘트: \"" + activeExcuse + "\"";
+    copyText(msg, "결과 카드 복사했어요!");
+  });
+
+  document.getElementById("btn-retry").addEventListener("click", () => {
+    currentIdx = 0;
+    answers = [];
+    renderQuestion();
+    showScreen("screen-quiz");
+  });
+
+  document.getElementById("btn-open-all").addEventListener("click", () => {
+    renderAllTypes();
+    showScreen("screen-all");
+  });
+
+  document.getElementById("btn-res-all").addEventListener("click", () => {
+    renderAllTypes();
+    showScreen("screen-all");
+  });
+
+  document.getElementById("btn-back-start").addEventListener("click", () => {
+    updateStartCard();
+    showScreen("screen-start");
+  });
+
+  // Init (read only, never write on load)
+  updateStartCard();
+})();
+</script>
+</body>
+</html>
